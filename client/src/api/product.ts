@@ -17,8 +17,12 @@ export const getProducts = async (
 }
 
 export const fetchsingleproduct=async(id:string):Promise<Product|null>=>{
+  
+
 try{
+
   const response=await api(`products/fetchsingleproduct/${id}`)
+    console.log(response.data,"hhhhh")
   return response.data.data
 }catch(error){
   console.log(error)
