@@ -8,13 +8,9 @@ import {
   X,
   Moon,
   Sun,
-<<<<<<< HEAD
-  Heart,
-=======
   LogOut,
   LogIn,
   Package,
->>>>>>> dev
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +37,6 @@ import { useTheme } from "next-themes";
 import { Playwrite_NO } from "next/font/google";
 import { useAuthInit } from "@/hooks/useAuthInit";
 import { logoutapi } from "@/api/logout";
-import { useWishlistStore } from "@/store/wishliststore";
 
 const playwrite = Playwrite_NO({
   style: ["normal"],
@@ -60,18 +55,11 @@ export default function Navbar() {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-<<<<<<< HEAD
-  const { items: wishlistItems, fetchWishlist } = useWishlistStore();
-=======
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
->>>>>>> dev
 
   useEffect(() => {
-    if (user?._id) {
-      Getitem(); // cart
-      fetchWishlist(); // wishlist
-    }
-  }, [user, Getitem, fetchWishlist]);
+    if (user?._id) Getitem();
+  }, [user, Getitem]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,7 +81,7 @@ export default function Navbar() {
   const navigationItems = [
     { name: "Products", href: "/allproducts" },
     { name: "Categories", href: "#" },
-    // { name: "Deals", href: "#" },
+    { name: "Deals", href: "#" },
     { name: "About", href: "/aboutpage" },
     { name: "Contact", href: "#" },
   ];
@@ -134,6 +122,27 @@ export default function Navbar() {
           }`}
         >
           {/* Logo */}
+          {/* <div className="flex items-center space-x-3 flex-shrink-0">
+              <Link href="/" className="flex items-center space-x-2">
+                {/* image container must be relative for next/image fill 
+                <div
+                  className={`relative overflow-hidden rounded-md flex items-center justify-center
+                    ${isScrolled ? "h-6 w-6" : "h-8 w-8"}
+                  `}
+                  aria-hidden={false}
+                >
+                  <img
+                    src="https://res.cloudinary.com/dwypehszo/image/upload/v1764398757/Group_1_qnswwg.jpg"
+                    alt="Shidah logo"
+                    sizes={isScrolled ? "24px" : "32px"}
+                    className="object-contain"
+                    
+                  />
+                </div>
+
+              </Link>
+            </div> */}
+
           <div className="flex items-center space-x-2 flex-shrink-0">
             <Link href="/" className="flex items-center">
               <div
@@ -147,31 +156,18 @@ export default function Navbar() {
           {/* Desktop Navigation */}
           <div
             className={`
-<<<<<<< HEAD
-                hidden md:flex items-center
-                ${
-                  isScrolled
-                    ? "absolute left-1/2 transform -translate-x-1/2 w-auto max-w-[280px]"
-                    : "flex-1 justify-center"
-                }
-=======
                 hidden md:flex items-center absolute left-1/2 transform -translate-x-1/2
                 transition-all duration-700 ease-in-out
->>>>>>> dev
                 ${isScrolled ? "scale-90" : "scale-100"}
               `}
           >
-            <div className={`flex items-center ${isScrolled ? "space-x-4" : "space-x-6"}`}>
+            <div className="flex items-center space-x-6">
               {navigationItems.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
                   className={`
-<<<<<<< HEAD
-                      font-medium text-black-500 relative group whitespace-nowrap
-=======
                       font-medium text-black-500 relative group transition-all duration-700 ease-in-out
->>>>>>> dev
                       ${isScrolled ? "text-xs" : "text-sm"}
                     `}
                 >
@@ -192,9 +188,6 @@ export default function Navbar() {
                 isScrolled ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10"
               }`}
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className={`${
-                isScrolled ? "h-8 w-8" : "h-10 w-10"
-              } hover:bg-white/10`}
             >
               {theme === "dark" ? (
                 <Sun
@@ -235,11 +228,6 @@ export default function Navbar() {
                   >
                     <X className="h-3 w-3" />
                   </Button>
-<<<<<<< HEAD
-                )}
-              </div>
-            )}
-=======
                 </div>
               ) : (
                 <Button
@@ -252,7 +240,6 @@ export default function Navbar() {
                 </Button>
               )}
             </div>
->>>>>>> dev
 
             {/* Cart */}
             {user && (
@@ -265,11 +252,7 @@ export default function Navbar() {
                 onClick={() => router.push("/usercart")}
               >
                 <ShoppingCart
-<<<<<<< HEAD
-                  className={`text-black dark:text-white ${
-=======
                   className={`text-black dark:text-white transition-all duration-700 ease-in-out ${
->>>>>>> dev
                     isScrolled ? "h-4 w-4" : "h-5 w-5"
                   }`}
                 />
@@ -285,39 +268,6 @@ export default function Navbar() {
                 >
                   {items.length}
                 </span>
-              </Button>
-            )}
-
-            {/* Wishlist */}
-            {user && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`relative hover:bg-white/10 ${
-                  isScrolled ? "h-8 w-8" : "h-10 w-10"
-                }`}
-                onClick={() => router.push("/wishlist")}
-              >
-                <Heart
-                  className={`text-black dark:text-white ${
-                    isScrolled ? "h-4 w-4" : "h-5 w-5"
-                  }`}
-                />
-
-                {wishlistItems.length > 0 && (
-                  <span
-                    className={`
-          absolute rounded-full bg-pink-500 text-white flex items-center justify-center
-          ${
-            isScrolled
-              ? "-top-1 -right-1 h-3 w-3 text-[8px]"
-              : "-top-1 -right-1 h-4 w-4 text-[10px]"
-          }
-        `}
-                  >
-                    {wishlistItems.length}
-                  </span>
-                )}
               </Button>
             )}
 
@@ -396,16 +346,6 @@ export default function Navbar() {
                 side="right"
                 className="
                   pointer-events-auto
-<<<<<<< HEAD
-                  w-80 p-6 h-full overflow-y-auto tracking-wide
-                  bg-white/20 dark:bg-white/10 
-                  backdrop-blur-xl
-                  border border-white/20 dark:border-white/10
-                  shadow-[0_8px_32px_rgba(0,0,0,0.2)]
-                  rounded-2xl
-                "
-              >
-=======
                   w-[82vw] max-w-xs p-6 h-full overflow-y-auto tracking-wide
                   bg-white/90 dark:bg-neutral-950/90
                   backdrop-blur-xl
@@ -422,19 +362,14 @@ export default function Navbar() {
                   </SheetTitle>
                 </SheetHeader>
 
->>>>>>> dev
                 {/* Navigation Items */}
                 <nav className="flex flex-col space-y-1 mt-2">
                   {navigationItems.map((item) => (
                     <Link
                       key={item.name}
                       href={item.href}
-<<<<<<< HEAD
-                      className="text-base font-medium text-white-400"
-=======
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="px-3 py-2.5 rounded-lg text-base font-medium text-neutral-800 dark:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
->>>>>>> dev
                     >
                       {item.name}
                     </Link>
@@ -445,37 +380,6 @@ export default function Navbar() {
                 <div className="border-t border-black/10 dark:border-white/15 my-2" />
 
                 {/* Actions */}
-<<<<<<< HEAD
-                <div className="flex flex-col space-y-4">
-                  <Button
-                    variant="ghost"
-                    className="justify-start text-black dark:text-white"
-                  >
-                    <Search className="mr-2 h-4 w-4" /> Search
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="justify-start text-black dark:text-white"
-                  >
-                    <ShoppingCart className="mr-2 h-4 w-4" /> Cart (
-                    {items.length})
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="justify-start text-black dark:text-white"
-                    onClick={() => router.push("/wishlist")}
-                  >
-                    <Heart className="mr-2 h-4 w-4" /> Wishlist (
-                    {wishlistItems.length})
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    className="justify-start text-black dark:text-white"
-                  >
-                    <User className="mr-2 h-4 w-4" /> Profile
-                  </Button>
-=======
                 <div className="flex flex-col space-y-2">
                   {user ? (
                     <>
@@ -533,7 +437,6 @@ export default function Navbar() {
                       <LogIn className="mr-2 h-4 w-4" /> Sign in
                     </Button>
                   )}
->>>>>>> dev
                 </div>
               </SheetContent>
             </Sheet>
