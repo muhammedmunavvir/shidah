@@ -145,7 +145,6 @@ export default function Navbar() {
               <div
                 className={`${playwrite.className} text-lg sm:text-xl font-semibold dark:text-white text-black whitespace-nowrap`}
               >
-                Shidah<span className="italic ml-1">.in</span>
               </div>
             </Link>
           </div>
@@ -201,8 +200,8 @@ export default function Navbar() {
             {/* Desktop Search */}
             <div
               className={`hidden sm:flex items-center justify-end overflow-hidden transition-all duration-700 ease-in-out ${isScrolled
-                  ? "w-0 opacity-0 -mr-1 sm:-mr-3 pointer-events-none"
-                  : "w-40 opacity-100"
+                ? "w-0 opacity-0 -mr-1 sm:-mr-3 pointer-events-none"
+                : "w-40 opacity-100"
                 }`}
             >
               {isSearchOpen ? (

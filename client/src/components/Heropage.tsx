@@ -98,9 +98,12 @@ export default function MobileHero() {
             New arrivals crafted with softness & grace.
           </p>
 
-          <button className="mt-4 w-full bg-black text-white dark:bg-white dark:text-black px-8 py-4  uppercase text-sm">
+          <Link
+            href="/allproducts"
+            className="mt-4 block w-full text-center bg-black text-white dark:bg-white dark:text-black px-8 py-4 uppercase text-sm"
+          >
             Shop Now
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -127,8 +130,8 @@ export default function MobileHero() {
             New arrivals crafted with softness & grace for the modern soul.
           </p>
 
-          <Link href="allproducts" className="mt-6 w-fit px-10 py-4 bg-black text-white dark:bg-white dark:text-black hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white uppercase text-sm transition-colors duration-200">
-            shope now
+          <Link href="/allproducts" className="mt-6 w-fit px-10 py-4 bg-black text-white dark:bg-white dark:text-black hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white uppercase text-sm transition-colors duration-200">
+            Shop Now
           </Link>
         </div>
 

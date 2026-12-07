@@ -17,19 +17,25 @@ import "aos/dist/aos.css";
 import Link from "next/link";
 import { Product } from "@/types/product";
 
-export default function Landingpage({ products }: { products: Product[] }) {
+export default function Landingpage({
+  products = [],
+}: {
+  products?: Product[];
+}) {
   const [isVisible, setIsVisible] = useState(false);
-  const [hoveredProduct, setHoveredProduct] = useState<number | null>(null);
-  const [favorites, setFavorites] = useState(new Set<number>());
+  const [hoveredProduct, setHoveredProduct] = useState<string | null>(null);
+  const [favorites, setFavorites] = useState(new Set<string>());
 
   useEffect(() => setIsVisible(true), []);
 
-  const toggleFavorite = (productId: number) => {
+  const toggleFavorite = (productId: string) => {
     setFavorites((prev) => {
       const updated = new Set(prev);
-      updated.has(productId)
-        ? updated.delete(productId)
-        : updated.add(productId);
+      if (updated.has(productId)) {
+        updated.delete(productId);
+      } else {
+        updated.add(productId);
+      }
       return updated;
     });
   };
@@ -46,9 +52,12 @@ export default function Landingpage({ products }: { products: Product[] }) {
             <p className="text-neutral-600 dark:text-neutral-300 mb-4">
               Shop the new arrivals with an exclusive discount.
             </p>
-            <button className="px-6 py-3 bg-black text-white rounded-full">
+            <Link
+              href="/allproducts"
+              className="inline-block px-6 py-3 bg-black text-white dark:bg-white dark:text-black rounded-full"
+            >
               Shop Now
-            </button>
+            </Link>
           </div>
         </PopupAd>
       </div>
