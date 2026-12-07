@@ -1,13 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import axios from "axios";
 import api from "@/services/api";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthstore";
 
+interface GoogleCredentialResponse {
+  credential: string;
+}
+
+interface GoogleAccountsNamespace {
+  accounts: {
+    id: {
+      initialize: (config: Record<string, unknown>) => void;
+      disableAutoSelect: () => void;
+      renderButton: (el: HTMLElement, options: Record<string, unknown>) => void;
+    };
+  };
+}
+
 declare global {
   interface Window {
-    google: any;
+    google?: GoogleAccountsNamespace;
   }
 }
 
@@ -16,7 +31,9 @@ export default function GoogleAuthPage() {
   const router = useRouter();
 
   const [ready, setReady] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const submittingRef = useRef(false);
 
   // Ensure Google script is loaded
   useEffect(() => {
@@ -31,26 +48,40 @@ export default function GoogleAuthPage() {
   }, []);
 
   // Google callback
-  const handleResponse = async (googleRes: any) => {
-    try {
-      const res = await api.post("/auth/google", {
-        credential: googleRes.credential,
-      });
+  const handleResponse = useCallback(
+    async (googleRes: GoogleCredentialResponse) => {
+      if (submittingRef.current) return;
+      submittingRef.current = true;
+      setError("");
+      setIsSubmitting(true);
 
-      if (res.data.success) {
-        setUser(res.data.user);
-        if(res.data.user.role==="admin"){
-          router.push("/admin")
-          return
+      try {
+        const res = await api.post("/auth/google", {
+          credential: googleRes.credential,
+        });
+
+        if (res.data.success) {
+          setUser(res.data.user);
+          if (res.data.user.role === "admin") {
+            router.push("/admin");
+            return;
+          }
+          router.push("/");
+        } else {
+          setError("Google authentication failed.");
         }
-        router.push("/");
-      } else {
-        setError("Google authentication failed.");
+      } catch (err: unknown) {
+        const message = axios.isAxiosError(err)
+          ? err.response?.data?.message
+          : undefined;
+        setError(message || "Authentication error");
+      } finally {
+        submittingRef.current = false;
+        setIsSubmitting(false);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Authentication error");
-    }
-  };
+    },
+    [router, setUser]
+  );
 
   // Initialize & render Google Sign-In
   useEffect(() => {
@@ -63,7 +94,6 @@ export default function GoogleAuthPage() {
         ux_mode: "popup",
         auto_select: false,
         itp_support: true,
-        use_fedcm_for_prompt: false,
       });
 
       window.google.accounts.id.disableAutoSelect();
@@ -79,14 +109,10 @@ export default function GoogleAuthPage() {
           text: "continue_with",
         });
       }
-
-      // Force chooser always
-      window.google.accounts.id.prompt();
-
-    } catch (err) {
+    } catch {
       setError("Failed to initialize Google Auth.");
     }
-  }, [ready]);
+  }, [ready, handleResponse]);
 
   return (
     <div className="min-h-[70vh] flex justify-center items-center px-4">
@@ -114,9 +140,17 @@ export default function GoogleAuthPage() {
             <p className="text-gray-600 dark:text-gray-300 text-sm">Loading Google...</p>
           </div>
         ) : (
-          <div className="flex justify-center mt-2">
-            <div id="googleLoginBtn"></div>
-          </div>
+          <>
+            {isSubmitting && (
+              <div className="flex flex-col items-center gap-2 py-4">
+                <div className="h-6 w-6 border-2 border-gray-300 border-t-transparent rounded-full animate-spin"></div>
+                <p className="text-gray-600 dark:text-gray-300 text-sm">Signing in...</p>
+              </div>
+            )}
+            <div className={isSubmitting ? "hidden" : "flex justify-center mt-2"}>
+              <div id="googleLoginBtn"></div>
+            </div>
+          </>
         )}
 
         <div className="text-center mt-5">

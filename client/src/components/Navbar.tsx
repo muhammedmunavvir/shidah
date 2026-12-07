@@ -104,22 +104,19 @@ export default function Navbar() {
       className={`
           sticky top-0 z-50 mx-auto origin-top bg-white/75 dark:bg-black/70 backdrop-blur-lg
           border transition-all duration-700 ease-in-out
-          ${
-            isScrolled
-              ? "w-[92%] sm:w-5/6 md:w-3/4 max-w-xl border-amber-300 rounded-lg scale-95 md:scale-90 py-1"
-              : "w-full max-w-full border-transparent rounded-none scale-100 py-0"
-          }
+          ${isScrolled
+          ? "w-[92%] sm:w-5/6 md:w-3/4 max-w-xl border-amber-300 rounded-lg scale-95 md:scale-90 py-1"
+          : "w-full max-w-full border-transparent rounded-none scale-100 py-0"
+        }
         `}
     >
       <div
-        className={`container mx-auto transition-all duration-700 ease-in-out ${
-          isScrolled ? "px-3 sm:px-4" : "px-4 sm:px-6"
-        }`}
+        className={`container mx-auto transition-all duration-700 ease-in-out ${isScrolled ? "px-3 sm:px-4" : "px-4 sm:px-6"
+          }`}
       >
         <div
-          className={`flex items-center justify-between gap-2 transition-all duration-700 ease-in-out ${
-            isScrolled ? "h-12" : "h-14 sm:h-16"
-          }`}
+          className={`flex items-center justify-between gap-2 transition-all duration-700 ease-in-out ${isScrolled ? "h-12" : "h-14 sm:h-16"
+            }`}
         >
           {/* Logo */}
           {/* <div className="flex items-center space-x-3 flex-shrink-0">
@@ -184,33 +181,29 @@ export default function Navbar() {
             <Button
               variant="ghost"
               size="icon"
-              className={`transition-all duration-700 ease-in-out ${
-                isScrolled ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10"
-              }`}
+              className={`transition-all duration-700 ease-in-out ${isScrolled ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10"
+                }`}
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             >
               {theme === "dark" ? (
                 <Sun
-                  className={`text-yellow-400 transition-all duration-700 ease-in-out ${
-                    isScrolled ? "h-4 w-4" : "h-5 w-5"
-                  }`}
+                  className={`text-yellow-400 transition-all duration-700 ease-in-out ${isScrolled ? "h-4 w-4" : "h-5 w-5"
+                    }`}
                 />
               ) : (
                 <Moon
-                  className={`text-black-600 transition-all duration-700 ease-in-out ${
-                    isScrolled ? "h-4 w-4" : "h-5 w-5"
-                  }`}
+                  className={`text-black-600 transition-all duration-700 ease-in-out ${isScrolled ? "h-4 w-4" : "h-5 w-5"
+                    }`}
                 />
               )}
             </Button>
 
             {/* Desktop Search */}
             <div
-              className={`hidden sm:flex items-center justify-end overflow-hidden transition-all duration-700 ease-in-out ${
-                isScrolled
+              className={`hidden sm:flex items-center justify-end overflow-hidden transition-all duration-700 ease-in-out ${isScrolled
                   ? "w-0 opacity-0 -mr-1 sm:-mr-3 pointer-events-none"
                   : "w-40 opacity-100"
-              }`}
+                }`}
             >
               {isSearchOpen ? (
                 <div className="flex items-center space-x-2 w-full">
@@ -246,24 +239,21 @@ export default function Navbar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className={`relative hover:bg-white/10 transition-all duration-700 ease-in-out ${
-                  isScrolled ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10"
-                }`}
+                className={`relative hover:bg-white/10 transition-all duration-700 ease-in-out ${isScrolled ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10"
+                  }`}
                 onClick={() => router.push("/usercart")}
               >
                 <ShoppingCart
-                  className={`text-black dark:text-white transition-all duration-700 ease-in-out ${
-                    isScrolled ? "h-4 w-4" : "h-5 w-5"
-                  }`}
+                  className={`text-black dark:text-white transition-all duration-700 ease-in-out ${isScrolled ? "h-4 w-4" : "h-5 w-5"
+                    }`}
                 />
                 <span
                   className={`
                       absolute rounded-full bg-red-500 text-white flex items-center justify-center transition-all duration-700 ease-in-out
-                      ${
-                        isScrolled
-                          ? "-top-0.5 -right-0.5 h-3.5 w-3.5 text-[8px]"
-                          : "top-0 right-0 sm:-top-1 sm:-right-1 h-4 w-4 text-[10px]"
-                      }
+                      ${isScrolled
+                      ? "-top-0.5 -right-0.5 h-3.5 w-3.5 text-[8px]"
+                      : "top-0 right-0 sm:-top-1 sm:-right-1 h-4 w-4 text-[10px]"
+                    }
                     `}
                 >
                   {items.length}
@@ -278,14 +268,12 @@ export default function Navbar() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`hover:bg-white/10 transition-all duration-700 ease-in-out ${
-                      isScrolled ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10"
-                    }`}
+                    className={`hover:bg-white/10 transition-all duration-700 ease-in-out ${isScrolled ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10"
+                      }`}
                   >
                     <User
-                      className={`text-black dark:text-white transition-all duration-700 ease-in-out ${
-                        isScrolled ? "h-4 w-4" : "h-5 w-5"
-                      }`}
+                      className={`text-black dark:text-white transition-all duration-700 ease-in-out ${isScrolled ? "h-4 w-4" : "h-5 w-5"
+                        }`}
                     />
                   </Button>
                 </DropdownMenuTrigger>
@@ -330,14 +318,12 @@ export default function Navbar() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={`md:hidden hover:bg-muted transition-all duration-700 ease-in-out ${
-                    isScrolled ? "h-8 w-8" : "h-9 w-9"
-                  }`}
+                  className={`md:hidden hover:bg-muted transition-all duration-700 ease-in-out ${isScrolled ? "h-8 w-8" : "h-9 w-9"
+                    }`}
                 >
                   <Menu
-                    className={`transition-all duration-700 ease-in-out ${
-                      isScrolled ? "h-4 w-4" : "h-5 w-5"
-                    }`}
+                    className={`transition-all duration-700 ease-in-out ${isScrolled ? "h-4 w-4" : "h-5 w-5"
+                      }`}
                   />
                 </Button>
               </SheetTrigger>
@@ -358,7 +344,7 @@ export default function Navbar() {
                   <SheetTitle
                     className={`${playwrite.className} text-xl font-semibold text-black dark:text-white`}
                   >
-                    Shidah<span className="italic ml-1">.in</span>
+                    hhhhhh<span className="italic ml-1">.in</span>
                   </SheetTitle>
                 </SheetHeader>
 

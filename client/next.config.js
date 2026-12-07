@@ -1,4 +1,8 @@
 /** @type {import('next').NextConfig} */
+const backendApiUrl = (
+  process.env.NEXT_PUBLIC_API_URL || "https://shidah-1.onrender.com/api/v1"
+).replace(/\/+$/, "");
+
 const nextConfig = {
   images: {
     domains: ["/placeholder.png"],
@@ -10,6 +14,15 @@ const nextConfig = {
 
   typescript: {
     ignoreBuildErrors: true,
+  },
+
+  async rewrites() {
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${backendApiUrl}/:path*`,
+      },
+    ];
   },
 
   async headers() {
