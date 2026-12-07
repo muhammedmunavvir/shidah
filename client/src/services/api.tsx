@@ -2,10 +2,29 @@ import { useAuthStore } from "@/store/useAuthstore";
 import axios from "axios";
 import { toast } from "sonner";
 
+const baseURL =
+  typeof window !== "undefined"
+    ? "/api/v1"
+    : process.env.NEXT_PUBLIC_API_URL || "https://shidah-1.onrender.com/api/v1";
+
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL,
   withCredentials: true,
 });
+
+let refreshPromise: Promise<void> | null = null;
+
+async function refreshSession(): Promise<void> {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post("/auth/refresh")
+      .then(() => undefined)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
 
 api.interceptors.response.use(
   (response) => response,
@@ -14,57 +33,66 @@ api.interceptors.response.use(
     const message = error.response?.data?.message;
     const status = error.response?.status;
 
-    // ✅ Handle Maintenance Mode (503 status)
+    // Handle Maintenance Mode (503 status)
     if (status === 503 && error.response?.data?.maintenance) {
       const maintenanceData = error.response.data;
-      
-      // Show maintenance toast
-      toast.error(maintenanceData.message || "🚧 Site is under maintenance", {
-        duration: 5000,
-        icon: '🚧',
-        action: {
-          label: 'Refresh',
-          onClick: () => window.location.reload(),
-        },
-      });
-      
-      // Add maintenance flag to error
+
+      if (typeof window !== "undefined") {
+        toast.error(maintenanceData.message || "🚧 Site is under maintenance", {
+          duration: 5000,
+          icon: "🚧",
+          action: {
+            label: "Refresh",
+            onClick: () => window.location.reload(),
+          },
+        });
+      }
+
       error.isMaintenance = true;
       error.maintenanceData = maintenanceData;
-      
+
       return Promise.reject(error);
     }
 
-    // ❌ Ignore NO_TOKEN — means user is not logged in
-    if (message === "NO_TOKEN") {
-      return Promise.reject(error);
-    }
+    const isRefreshEndpoint = originalRequest?.url?.includes("/auth/refresh");
 
-    // Refresh only for expired/invalid tokens
+    // Refresh when access cookie is missing (expired cookie maxAge) or JWT expired/invalid
     if (
-      (message === "TOKEN_EXPIRED" || message === "INVALID_TOKEN") &&
-      !originalRequest._retry
+      !isRefreshEndpoint &&
+      !originalRequest?._retry &&
+      (message === "NO_TOKEN" ||
+        message === "TOKEN_EXPIRED" ||
+        message === "INVALID_TOKEN")
     ) {
       originalRequest._retry = true;
 
       try {
-        await api.post("/auth/refresh");
+        await refreshSession();
         return api(originalRequest);
       } catch (refreshError) {
-        console.error("Refresh failed:", refreshError);
         const { logout } = useAuthStore.getState();
         logout();
         return Promise.reject(refreshError);
       }
     }
 
-    // ✅ Show error toast for other client errors (400-499)
-    if (status && status >= 400 && status < 500 && status !== 401) {
-      const errorMessage = error.response?.data?.message || 
-                          error.response?.data?.error || 
-                          'Something went wrong';
-      
-      // Don't show toast for maintenance errors (already handled above)
+    // Do not show error toast for unauthenticated refresh checks
+    if (isRefreshEndpoint && (status === 401 || status === 403)) {
+      return Promise.reject(error);
+    }
+
+    if (
+      typeof window !== "undefined" &&
+      status &&
+      status >= 400 &&
+      status < 500 &&
+      status !== 401
+    ) {
+      const errorMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Something went wrong";
+
       if (!error.isMaintenance) {
         toast.error(errorMessage, {
           duration: 3000,
@@ -72,11 +100,11 @@ api.interceptors.response.use(
       }
     }
 
-    // ✅ Show error toast for server errors (500+)
-    if (status && status >= 500) {
-      const errorMessage = error.response?.data?.message || 
-                          'Server error. Please try again later.';
-      
+    if (typeof window !== "undefined" && status && status >= 500) {
+      const errorMessage =
+        error.response?.data?.message ||
+        "Server error. Please try again later.";
+
       if (!error.isMaintenance) {
         toast.error(errorMessage, {
           duration: 3000,
@@ -84,9 +112,8 @@ api.interceptors.response.use(
       }
     }
 
-    // ✅ Handle network errors
-    if (!error.response) {
-      toast.error('Network error. Please check your connection.', {
+    if (typeof window !== "undefined" && !error.response) {
+      toast.error("Network error. Please check your connection.", {
         duration: 3000,
       });
     }

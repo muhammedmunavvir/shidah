@@ -14,12 +14,26 @@ dotenv.config();
 connectDB();
 
 const app = express();
+app.set("trust proxy", 1);
+
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://shidah.vercel.app",
+  process.env.FRONTEND_URL,
+].filter(Boolean) as string[];
 
 // CORS for development + production
 app.use(cors({
-  origin: [
-    "http://localhost:3000",
-    "https://shidah.vercel.app",  ],
+  origin: (origin, callback) => {
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "Cookie"],

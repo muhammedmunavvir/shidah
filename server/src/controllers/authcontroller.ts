@@ -1,14 +1,12 @@
 import { Request, Response } from "express";
 import { OAuth2Client } from "google-auth-library";
 import { generateToken } from "../util/jwt";
+import { getAuthCookieOptions } from "../util/cookie";
 import Usermodel from "../models/usermodel";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export const googleLogin = async (req: Request, res: Response) => {
-  // console.log(req.body);
-  // console.log(process.env.GOOGLE_CLIENT_ID);
-
   try {
     const { credential } = req.body;
 
@@ -24,7 +22,7 @@ export const googleLogin = async (req: Request, res: Response) => {
 
     const payload = ticket.getPayload();
 
-    if (!payload) {
+    if (!payload || !payload.email) {
       return res.status(401).json({ message: "Invalid Google token" });
     }
 
@@ -37,42 +35,35 @@ export const googleLogin = async (req: Request, res: Response) => {
       user = new Usermodel({
         googleId: sub,
         email,
-        userName: name,
+        name: name || email.split("@")[0],
         avatar: picture,
       });
       await user.save();
     }
 
-     const accessToken = generateToken(
+    const accessToken = generateToken(
       { _id: user._id, email: user.email, role: user.role },
-      "5m"   
+      "15m"
     );
 
     const refreshToken = generateToken(
       { _id: user._id },
-      "7d"     // refresh token → 7 days
+      "7d" // refresh token -> 7 days
     );
 
+    // Set HttpOnly Access & Refresh Token cookies
+    res.cookie(
+      "auth_token",
+      accessToken,
+      getAuthCookieOptions(req, 15 * 60 * 1000)
+    );
 
-    // Set HttpOnly cookie
+    res.cookie(
+      "refresh_token",
+      refreshToken,
+      getAuthCookieOptions(req, 7 * 24 * 60 * 60 * 1000)
+    );
 
-    // Set Access Token cookie
-    res.cookie("auth_token", accessToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none" ,
-      maxAge: 15 * 60 * 1000,
-    });
- 
-    // Set Refresh Token cookie
-    res.cookie("refresh_token", refreshToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none" ,
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-    });
-    // Return response
-    // console.log(res.cookie.auth_token,"auth token")
     return res.json({
       success: true,
       user: user,
