@@ -1,21 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useProductStore } from "@/store/useProductstore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star, Heart, ShoppingCart, Eye } from "lucide-react";
+import { Star, Heart, ShoppingCart, Eye, Tag } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { Product } from "@/types/product";
 import { Skeleton } from "@/components/ui/skeleton";
-// import {ThreeDot} from "react-loading-indicators"
-export default function Allproducts({ products }: { products: Product[] }) {
+import { STORE_CATEGORIES } from "@/constants/categories";
+
+export default function Allproducts({
+  products,
+  initialCategory,
+  initialDealsOnly = false,
+}: {
+  products: Product[];
+  initialCategory?: string;
+  initialDealsOnly?: boolean;
+}) {
+  const router = useRouter();
   const { setProducts, loading } = useProductStore();
 
   const [hovered, setHovered] = useState<string | null>(null);
   const [favorites, setFavorites] = useState(new Set<string>());
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    initialCategory || "All"
+  );
+  const [dealsOnly, setDealsOnly] = useState<boolean>(initialDealsOnly);
+
+  useEffect(() => {
+    setSelectedCategory(initialCategory || "All");
+  }, [initialCategory]);
+
+  useEffect(() => {
+    setDealsOnly(initialDealsOnly);
+  }, [initialDealsOnly]);
 
   useEffect(() => {
     if (products) {
@@ -23,10 +46,80 @@ export default function Allproducts({ products }: { products: Product[] }) {
     }
   }, [products, setProducts]);
 
+  const categories = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = ["All"];
+
+    const addCategory = (cat?: string) => {
+      const trimmed = cat?.trim();
+      if (!trimmed) return;
+      const lower = trimmed.toLowerCase();
+      if (lower === "all" || seen.has(lower)) return;
+      seen.add(lower);
+      list.push(trimmed);
+    };
+
+    STORE_CATEGORIES.forEach(addCategory);
+    products.forEach((p) => addCategory(p.category));
+
+    return list;
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    return products.filter((p) => {
+      const matchesCategory =
+        !selectedCategory ||
+        selectedCategory.toLowerCase() === "all" ||
+        p.category?.trim().toLowerCase() ===
+          selectedCategory.trim().toLowerCase();
+
+      const hasDeal =
+        (typeof p.discountPrice === "number" && p.discountPrice < p.price) ||
+        Boolean(p.discount?.trim());
+
+      return matchesCategory && (!dealsOnly || hasDeal);
+    });
+  }, [products, selectedCategory, dealsOnly]);
+
+  const syncUrlParams = (category: string, deals: boolean) => {
+    const params = new URLSearchParams();
+    if (category && category !== "All") {
+      params.set("category", category);
+    }
+    if (deals) {
+      params.set("deals", "true");
+    }
+    const query = params.toString();
+    router.replace(query ? `/allproducts?${query}` : "/allproducts", {
+      scroll: false,
+    });
+  };
+
+  const handleCategorySelect = (category: string) => {
+    setSelectedCategory(category);
+    syncUrlParams(category, dealsOnly);
+  };
+
+  const handleDealsToggle = () => {
+    const next = !dealsOnly;
+    setDealsOnly(next);
+    syncUrlParams(selectedCategory, next);
+  };
+
+  const resetFilters = () => {
+    setSelectedCategory("All");
+    setDealsOnly(false);
+    router.replace("/allproducts", { scroll: false });
+  };
+
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => {
       const updated = new Set(prev);
-      updated.has(id) ? updated.delete(id) : updated.add(id);
+      if (updated.has(id)) {
+        updated.delete(id);
+      } else {
+        updated.add(id);
+      }
       return updated;
     });
   };
@@ -67,13 +160,72 @@ export default function Allproducts({ products }: { products: Product[] }) {
       <Navbar />
 
       <section className="py-10 container mx-auto px-4">
-        <h2 className="text-2xl font-bold mb-6 dark:text-white">
-          All Products
-        </h2>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <h2 className="text-2xl font-bold dark:text-white">
+            {dealsOnly
+              ? selectedCategory === "All"
+                ? "Deals & Offers"
+                : `${selectedCategory} Deals`
+              : selectedCategory === "All"
+                ? "All Products"
+                : `${selectedCategory} Collection`}
+          </h2>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+            {filteredProducts.length}{" "}
+            {filteredProducts.length === 1 ? "product" : "products"}
+          </p>
+        </div>
+
+        {/* Category & Deals Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2 mb-8">
+          {categories.map((category) => {
+            const isActive =
+              selectedCategory.trim().toLowerCase() === category.toLowerCase();
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => handleCategorySelect(category)}
+                className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-black text-white border-black dark:bg-white dark:text-black dark:border-white"
+                    : "bg-transparent text-neutral-700 border-black/15 hover:border-black/40 dark:text-neutral-300 dark:border-white/15 dark:hover:border-white/40"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+
+          {/* <button
+            type="button"
+            onClick={handleDealsToggle}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium border transition-colors cursor-pointer ${
+              dealsOnly
+                ? "bg-amber-400 text-black border-amber-400"
+                : "bg-transparent text-amber-600 border-amber-400/50 hover:border-amber-400 dark:text-amber-300"
+            }`}
+          >
+            <Tag className="w-3.5 h-3.5" />
+            Deals
+          </button> */}
+        </div>
 
         {/* MATCHING LANDING PAGE GRID */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {products.map((p) => (
+        {filteredProducts.length === 0 ? (
+          <div className="py-16 text-center space-y-4">
+            <p className="text-neutral-500 dark:text-neutral-400">
+              {dealsOnly
+                ? "No discounted deals available in this selection right now."
+                : `No products found in "${selectedCategory}" yet.`}
+            </p>
+            <Button variant="outline" onClick={resetFilters}>
+              View All Products
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {filteredProducts.map((p) => (
             <div key={p._id} data-aos="fade-up">
               <Link href={`/product/${p._id}`}>
                 <Card
@@ -184,8 +336,9 @@ export default function Allproducts({ products }: { products: Product[] }) {
                 </Card>
               </Link>
             </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
     </>
   );

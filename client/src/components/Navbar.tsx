@@ -11,6 +11,7 @@ import {
   LogOut,
   LogIn,
   Package,
+  ChevronDown,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ import { useTheme } from "next-themes";
 import { Playwrite_NO } from "next/font/google";
 import { useAuthInit } from "@/hooks/useAuthInit";
 import { logoutapi } from "@/api/logout";
+import { STORE_CATEGORIES } from "@/constants/categories";
 
 const playwrite = Playwrite_NO({
   style: ["normal"],
@@ -46,16 +48,22 @@ const playwrite = Playwrite_NO({
 export default function Navbar() {
   useAuthInit();
 
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 
   const { items, Getitem } = useCartStore();
 
+  const [mounted, setMounted] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileCategoriesOpen, setIsMobileCategoriesOpen] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (user?._id) Getitem();
@@ -80,10 +88,10 @@ export default function Navbar() {
 
   const navigationItems = [
     { name: "Products", href: "/allproducts" },
-    { name: "Categories", href: "#" },
-    { name: "Deals", href: "#" },
+    { name: "Categories", href: "/allproducts" },
+    // { name: "Deals", href: "/allproducts?deals=true" },
     { name: "About", href: "/aboutpage" },
-    { name: "Contact", href: "#" },
+    { name: "Contact", href: "/contact" },
   ];
 
   const handleLogin = () => router.push("/auth/googleauth");
@@ -145,6 +153,7 @@ export default function Navbar() {
               <div
                 className={`${playwrite.className} text-lg sm:text-xl font-semibold dark:text-white text-black whitespace-nowrap`}
               >
+                Shida.in
               </div>
             </Link>
           </div>
@@ -158,19 +167,56 @@ export default function Navbar() {
               `}
           >
             <div className="flex items-center space-x-6">
-              {navigationItems.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`
-                      font-medium text-black-500 relative group transition-all duration-700 ease-in-out
-                      ${isScrolled ? "text-xs" : "text-sm"}
-                    `}
-                >
-                  {item.name}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 group-hover:w-full transition-all duration-300" />
-                </Link>
-              ))}
+              {navigationItems.map((item) =>
+                item.name === "Categories" ? (
+                  <DropdownMenu key={item.name}>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className={`
+                          font-medium text-black-500 relative group transition-all duration-700 ease-in-out
+                          inline-flex items-center gap-1 cursor-pointer focus:outline-none
+                          ${isScrolled ? "text-xs" : "text-sm"}
+                        `}
+                      >
+                        {item.name}
+                        <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 group-hover:w-full transition-all duration-300" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="center" className="w-48">
+                      <DropdownMenuItem asChild>
+                        <Link href="/allproducts" className="cursor-pointer font-medium">
+                          All Categories
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      {STORE_CATEGORIES.map((category) => (
+                        <DropdownMenuItem key={category} asChild>
+                          <Link
+                            href={`/allproducts?category=${encodeURIComponent(category)}`}
+                            className="cursor-pointer"
+                          >
+                            {category}
+                          </Link>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className={`
+                        font-medium text-black-500 relative group transition-all duration-700 ease-in-out
+                        ${isScrolled ? "text-xs" : "text-sm"}
+                      `}
+                  >
+                    {item.name}
+                    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 group-hover:w-full transition-all duration-300" />
+                  </Link>
+                )
+              )}
             </div>
           </div>
 
@@ -180,11 +226,19 @@ export default function Navbar() {
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Toggle theme"
               className={`transition-all duration-700 ease-in-out ${isScrolled ? "h-8 w-8" : "h-9 w-9 sm:h-10 sm:w-10"
                 }`}
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              onClick={() =>
+                setTheme((resolvedTheme ?? theme) === "dark" ? "light" : "dark")
+              }
             >
-              {theme === "dark" ? (
+              {!mounted ? (
+                <span
+                  className={`block transition-all duration-700 ease-in-out ${isScrolled ? "h-4 w-4" : "h-5 w-5"
+                    }`}
+                />
+              ) : (resolvedTheme ?? theme) === "dark" ? (
                 <Sun
                   className={`text-yellow-400 transition-all duration-700 ease-in-out ${isScrolled ? "h-4 w-4" : "h-5 w-5"
                     }`}
@@ -349,16 +403,56 @@ export default function Navbar() {
 
                 {/* Navigation Items */}
                 <nav className="flex flex-col space-y-1 mt-2">
-                  {navigationItems.map((item) => (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="px-3 py-2.5 rounded-lg text-base font-medium text-neutral-800 dark:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-                    >
-                      {item.name}
-                    </Link>
-                  ))}
+                  {navigationItems.map((item) =>
+                    item.name === "Categories" ? (
+                      <div key={item.name} className="flex flex-col">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setIsMobileCategoriesOpen((prev) => !prev)
+                          }
+                          className="flex items-center justify-between px-3 py-2.5 rounded-lg text-base font-medium text-neutral-800 dark:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                        >
+                          <span>{item.name}</span>
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-200 ${
+                              isMobileCategoriesOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                        {isMobileCategoriesOpen && (
+                          <div className="flex flex-col pl-4 space-y-1 mt-1 mb-1">
+                            <Link
+                              href="/allproducts"
+                              onClick={() => setIsMobileMenuOpen(false)}
+                              className="px-3 py-2 rounded-lg text-sm font-medium text-neutral-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                            >
+                              All Categories
+                            </Link>
+                            {STORE_CATEGORIES.map((category) => (
+                              <Link
+                                key={category}
+                                href={`/allproducts?category=${encodeURIComponent(category)}`}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="px-3 py-2 rounded-lg text-sm text-neutral-600 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                              >
+                                {category}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="px-3 py-2.5 rounded-lg text-base font-medium text-neutral-800 dark:text-neutral-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                      >
+                        {item.name}
+                      </Link>
+                    )
+                  )}
                 </nav>
 
                 {/* Divider */}

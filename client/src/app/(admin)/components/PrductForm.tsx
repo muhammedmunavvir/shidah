@@ -5,6 +5,7 @@ import UploadImage from "./ProductImageUpload";
 import { Loader2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { CreateProductApi, UpdateProductApi } from "@/api/adminapi";
+import { STORE_CATEGORIES } from "@/constants/categories";
 import { toast } from "sonner";
 
 export default function ProductForm({ mode = "create", initialData }: any) {
@@ -222,14 +223,29 @@ export default function ProductForm({ mode = "create", initialData }: any) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Category</label>
-            <input
-              type="text"
+            <select
               value={formData.category}
               onChange={(e) =>
                 setFormData({ ...formData, category: e.target.value })
               }
-              className="w-full border rounded-md px-3 py-2"
-            />
+              className="w-full border rounded-md px-3 py-2 bg-white dark:bg-neutral-900"
+              required
+            >
+              <option value="" disabled>
+                Select category
+              </option>
+              {STORE_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+              {formData.category &&
+                !STORE_CATEGORIES.some(
+                  (c) => c.toLowerCase() === formData.category.toLowerCase()
+                ) && (
+                  <option value={formData.category}>{formData.category}</option>
+                )}
+            </select>
           </div>
 
           <div>

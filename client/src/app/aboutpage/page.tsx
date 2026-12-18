@@ -55,7 +55,7 @@ export default function AboutPage() {
             transition={{ duration: 0.6 }}
           >
             <img
-              src="/about-mission.jpg"
+              src="https://i.pinimg.com/736x/38/7a/08/387a08aab393f1f4c044e130b79ce50f.jpg"
               alt="Our Mission"
               className="rounded-2xl shadow-lg w-full object-cover border border-gray-200 dark:border-gray-700"
             />
@@ -101,7 +101,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Team Section */}
+        {/* Team Section
         <section className="max-w-6xl mx-auto px-6 py-20">
           <h2 className="text-3xl font-semibold text-blue-600 dark:text-blue-400 text-center mb-12">
             Meet Our Team
@@ -144,7 +144,7 @@ export default function AboutPage() {
               </motion.div>
             ))}
           </div>
-        </section>
+        </section> */}
 
         {/* Footer */}
         <footer className="border-t border-gray-200 dark:border-gray-800 py-8 text-center text-gray-500 dark:text-gray-400 text-sm">

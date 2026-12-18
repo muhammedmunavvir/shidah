@@ -41,11 +41,11 @@ export const Footer = () => {
       { name: "Blog", href: "/comingSoon" },
     ],
     products: [
-      { name: "Categories", href: "/categories" },
-      { name: "New Arrivals", href: "/products?filter=new" },
-      { name: "Best Sellers", href: "/products?filter=best" },
-      { name: "Sale", href: "/products?filter=sale" },
-      { name: "Gift Cards", href: "/gift-cards" },
+      { name: "Categories", href: "/allproducts" },
+      { name: "New Arrivals", href: "/allproducts" },
+      { name: "Best Sellers", href: "/allproducts" },
+      { name: "Sale", href: "/allproducts?deals=true" },
+      { name: "Gift Cards", href: "/comingSoon" },
     ],
     support: [
       { name: "Help Center", href: "/help" },
@@ -114,7 +114,7 @@ export const Footer = () => {
               </div>
 
               {/* Social Icons */}
-              <div className="flex flex-wrap gap-2 md:gap-3">
+              {/* <div className="flex flex-wrap gap-2 md:gap-3">
                 {socialLinks.map(({ Icon, href }, index) => (
                   <a
                     key={index}
@@ -129,7 +129,7 @@ export const Footer = () => {
                     <Icon className="h-4 w-4 md:h-5 md:w-5" />
                   </a>
                 ))}
-              </div>
+              </div> */}
             </div>
 
             {/* Link Columns - Responsive Grid */}

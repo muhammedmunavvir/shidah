@@ -10,6 +10,7 @@ const baseURL =
 const api = axios.create({
   baseURL,
   withCredentials: true,
+  ...(typeof window === "undefined" ? { adapter: "fetch" as const } : {}),
 });
 
 let refreshPromise: Promise<void> | null = null;
